@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gentium+Basic&family=Source+Sans+Pro:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261222z">
 </head>
 <body class="home-page">
 
@@ -17,7 +17,8 @@
     <ul class="nav-menu" id="navMenu">
       <li><a href="#hero" class="nav-link active">Home</a></li>
       <li><a href="about.html" class="nav-link">About</a></li>
-      <li><a href="#contact" class="nav-link">Contact</a></li>
+      <li><a href="product.html" class="nav-link">Product</a></li>
+      <li><a href="contact.html" class="nav-link">Contact</a></li>
     </ul>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
       <span></span><span></span><span></span>
@@ -28,17 +29,23 @@
 
 <!-- ==========  HERO  ========== -->
 <section id="hero" class="home-hero">
-  <picture>
-    <source media="(max-width: 767px)" srcset="images/首图.jpg">
-    <img src="images/首图2560x1704(1).jpg" alt="Lamptetias headquarters">
-  </picture>
+  <div class="hero-slides">
+    <!-- 桌面端 -->
+    <div class="hero-slide hero-slide-desktop"><img src="images/首图1.jpg" alt="Lamptetias headquarters"></div>
+    <div class="hero-slide hero-slide-desktop"><img src="images/首图2.jpg" alt="Lamptetias products"></div>
+    <!-- 移动端 -->
+    <div class="hero-slide hero-slide-mobile"><img src="images/首图移动1.jpg" alt="Lamptetias headquarters"></div>
+    <div class="hero-slide hero-slide-mobile"><img src="images/首图移动2.jpg" alt="Lamptetias products"></div>
+    <!-- 圆点放在 slides 内 → 定位参考系 = 图片外框 → 永远落在图片上 -->
+    <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides"></div>
+  </div>
   <a href="about.html" class="home-hero-cta">About LAMPTETIAS</a>
 </section>
 
 <!-- ==========  CONTACT  ========== -->
 <section id="contact" class="home-contact">
   <h2>Address</h2>
-  <p class="home-address">No.2-268 Taoyuandonglu, East Industrial Park, Guanhawei Town, Cixi City, Zhejiang Province, China</p>
+  <p class="home-address">No.2-268 Taoyuandonglu, East Industrial Park, Guanhawei Town, Cixi City, Zhejiang Province, China.315314</p>
   <p class="home-email"><a href="mailto:sales@lamptetias.com">sales@lamptetias.com</a></p>
   <p class="home-phone"><a href="tel:+8657463639718">+86-574-63639718</a></p>
 </section>
@@ -46,8 +53,7 @@
 <!-- ==========  FOOTER  ========== -->
 <footer class="footer">
   <div class="container">
-    <p class="footer-brand"><img src="images/logo.png" alt="Lamptetias" class="footer-logo"></p>
-    <p class="footer-copy">Copyright &copy; 2026 Lamptetias — All Rights Reserved.</p>
+    <p class="footer-copy">Copyright &copy; 2026 LAMPTETIAS — All Rights Reserved.</p>
   </div>
 </footer>
 

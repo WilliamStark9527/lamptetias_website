@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | Lamptetias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Basic&family=Source+Sans+Pro:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Leaflet 1.9.4 + 高德瓦片（无需 key，免费无限量） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css?v=20261222z">
+</head>
+<body class="contact-page">
+
+<!-- ==========  NAVIGATION  ========== -->
+<header id="navbar">
+  <nav class="nav-inner">
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="about.html" class="nav-link">About</a></li>
+      <li><a href="product.html" class="nav-link">Product</a></li>
+      <li><a href="contact.html" class="nav-link active">Contact</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="index.html" class="nav-logo"><img src="images/logo.png" alt="Lamptetias" class="nav-logo-img"></a>
+  </nav>
+</header>
+
+<!-- ==========  CONTACT  ========== -->
+<section class="contact-hero">
+  <h1 class="contact-title">Contact</h1>
+
+  <div class="contact-panel">
+    <div class="contact-card">
+      <h3>Cixi Lamptetias Optoelectronic Co., LTD</h3>
+      <ul class="contact-list">
+        <li class="is-email">
+          <span class="contact-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 4.8-8-4.8V6l8 4.8L20 6v2.2z"/></svg>
+          </span>
+          <a href="mailto:sales@lamptetias.com">sales@lamptetias.com</a>
+        </li>
+        <li class="is-phone">
+          <span class="contact-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1l-2.3 2.9z"/></svg>
+          </span>
+          <a href="tel:+8657463639718">+86-574-63639718</a>
+        </li>
+        <li class="is-address">
+          <span class="contact-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+          </span>
+          <span>No.2-268 Taoyuandonglu, East Industrial Park,<br>Guanhawei Town, Cixi City, Zhejiang Province, China.315314</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="contact-map">
+      <div id="map" aria-label="Lamptetias location map"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========  FOOTER  ========== -->
+<footer class="footer">
+  <div class="container">
+    <p class="footer-copy">Copyright &copy; 2026 LAMPTETIAS — All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script src="js/script.js"></script>
+
+<!-- Leaflet + 高德瓦片 + 自定义 marker（金色圆点 + 脉冲 + Lamptetias 标签） -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  // 桃园东路2-268号（GCJ-02 匹配高德瓦片）
+  var LAMPTETIAS = [30.1420,121.4381];
+
+  var map = L.map('map', {
+    zoomControl: true,
+    attributionControl: false,
+    scrollWheelZoom: true,
+    dragging: true,
+    touchZoom: true,
+    doubleClickZoom: true,
+    boxZoom: false,
+    minZoom: 12,
+    maxZoom: 18,
+    zoomSnap: 1,
+    zoomDelta: 1,
+    wheelPxPerZoomLevel: 120
+  }).setView(LAMPTETIAS, 15);
+
+  // 高德中文瓦片（无需 key，公开）
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+    subdomains: ['1','2','3','4'],
+    minZoom: 12,
+    maxZoom: 18
+  }).addTo(map);
+
+  // Custom marker：金色小圆点 + 脉冲 + Lamptetias 标签
+  var goldMarker = L.divIcon({
+    className: 'gold-marker',
+    html:
+      '<div class="gold-wrap">' +
+        '<span class="gold-pulse"></span>' +
+        '<span class="gold-pin"></span>' +
+        '<span class="gold-label">LAMPTETIAS</span>' +
+      '</div>',
+    iconSize: [28, 28],
+    iconAnchor: [14, 14]
+  });
+
+  L.marker(LAMPTETIAS, { icon: goldMarker, interactive: true, keyboard: false }).addTo(map)
+    .on('click', function () {
+      window.open('https://uri.amap.com/marker?position=121.4401,30.1386&name=LAMPTETIAS', '_blank');
+    });
+
+  // 解决 flex/absolute 容器下 Leaflet 初始尺寸不准
+  window.addEventListener('load', function () {
+    setTimeout(function () { map.invalidateSize(); }, 300);
+    setTimeout(function () { map.invalidateSize(); }, 800);  // 二次保险
+  });
+  window.addEventListener('resize', function () {
+    setTimeout(function () { map.invalidateSize(); }, 50);
+  });
+</script>
+
+</body>
+</html>

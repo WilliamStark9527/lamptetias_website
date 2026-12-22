@@ -169,4 +169,175 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // ----------  About 页：左右栏同序块高度同步，让中英两栏水平对齐 ----------
+  function syncAboutBlocks() {
+    const enCol = document.querySelector('.about-col:not(.about-col-cn)');
+    const cnCol = document.querySelector('.about-col-cn');
+    if (!enCol || !cnCol) return;
+
+    const enBlocks = Array.from(enCol.children);
+    const cnBlocks = Array.from(cnCol.children);
+
+    // 移动端单栏不需要同步
+    if (window.innerWidth <= 1023) {
+      enBlocks.forEach(el => { el.style.minHeight = ''; });
+      cnBlocks.forEach(el => { el.style.minHeight = ''; });
+      resetTableRows(enCol, cnCol);
+      return;
+    }
+
+    // 先重置，再读取真实高度
+    enBlocks.forEach(el => { el.style.minHeight = ''; });
+    cnBlocks.forEach(el => { el.style.minHeight = ''; });
+
+    const n = Math.min(enBlocks.length, cnBlocks.length);
+    for (let i = 0; i < n; i++) {
+      const h = Math.max(enBlocks[i].offsetHeight, cnBlocks[i].offsetHeight);
+      enBlocks[i].style.minHeight = h + 'px';
+      cnBlocks[i].style.minHeight = h + 'px';
+    }
+
+    syncTableRows(enCol, cnCol);
+  }
+
+  function resetTableRows(enCol, cnCol) {
+    [enCol, cnCol].forEach(col => {
+      col.querySelectorAll('.about-table tr').forEach(tr => { tr.style.height = ''; });
+    });
+  }
+
+  function syncTableRows(enCol, cnCol) {
+    const enRows = enCol.querySelectorAll('.about-table tr');
+    const cnRows = cnCol.querySelectorAll('.about-table tr');
+    resetTableRows(enCol, cnCol);
+    const m = Math.min(enRows.length, cnRows.length);
+    for (let i = 0; i < m; i++) {
+      const h = Math.max(enRows[i].offsetHeight, cnRows[i].offsetHeight);
+      enRows[i].style.height = h + 'px';
+      cnRows[i].style.height = h + 'px';
+    }
+  }
+
+  if (document.body.classList.contains('about-page')) {
+    window.addEventListener('load', syncAboutBlocks);
+    window.addEventListener('resize', syncAboutBlocks);
+    syncAboutBlocks();
+    // 字体加载完成后再同步一次，避免字体切换导致高度变化
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncAboutBlocks);
+    }
+  }
+
+  // ----------  Hero 轮播：桌面/移动各一组，10 秒自动切换，支持点指示器 ----------
+  const heroSlides = Array.from(document.querySelectorAll('.hero-slide'));
+  const heroDotsBar = document.getElementById('heroDots');
+  const mqMobile = window.matchMedia('(max-width: 767px)');
+
+  if (heroSlides.length > 1) {
+    function visibleGroup() {
+      return heroSlides.filter(el =>
+        el.classList.contains(mqMobile.matches ? 'hero-slide-mobile' : 'hero-slide-desktop')
+      );
+    }
+
+    function buildDots() {
+      if (!heroDotsBar) return;
+      heroDotsBar.innerHTML = '';
+      // 桌面/移动各一组各 2 张，但每组共享同一对指示器（点击后该组内切换）
+      // 这里放 2 个点即可
+      const count = Math.min(2, visibleGroup().length);
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('button');
+        b.className = 'hero-dot';
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', `Slide ${i + 1}`);
+        b.dataset.index = String(i);
+        b.addEventListener('click', () => gotoSlide(parseInt(b.dataset.index, 10)));
+        heroDotsBar.appendChild(b);
+      }
+    }
+
+    function syncDots() {
+      if (!heroDotsBar) return;
+      const cur = currentIndex();
+      heroDotsBar.querySelectorAll('.hero-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === cur);
+      });
+    }
+
+    function currentIndex() {
+      const group = visibleGroup();
+      return group.findIndex(el => el.classList.contains('active'));
+    }
+
+    function gotoSlide(idx) {
+      const group = visibleGroup();
+      if (group.length < 2) return;
+      const clamped = ((idx % group.length) + group.length) % group.length;
+      group.forEach(el => el.classList.remove('active'));
+      group[clamped].classList.add('active');
+      syncDots();
+      // 用户点击指示器后重置定时器
+      restartTimer();
+    }
+
+    function showFirstOfGroup() {
+      heroSlides.forEach(el => el.classList.remove('active'));
+      const group = visibleGroup();
+      if (group.length) group[0].classList.add('active');
+      buildDots();
+      syncDots();
+    }
+
+    let timerId = null;
+    function tick() {
+      const group = visibleGroup();
+      if (group.length < 2) return;
+      const cur = currentIndex();
+      const next = group[(cur + 1) % group.length];
+      group.forEach(el => el.classList.remove('active'));
+      next.classList.add('active');
+      syncDots();
+    }
+    function startTimer() { timerId = setInterval(tick, 10000); }
+    function restartTimer() { clearInterval(timerId); startTimer(); }
+
+    // 断点切换时重置到该组第一张
+    if (mqMobile.addEventListener) {
+      mqMobile.addEventListener('change', showFirstOfGroup);
+    }
+
+    // ---------- 手机端左右滑动手势切换 ----------
+    const heroEl = document.querySelector('.home-hero');
+    let touchStartX = 0, touchStartY = 0, touchHandled = false;
+
+    if (heroEl) {
+      heroEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchHandled = false;
+      }, { passive: true });
+
+      heroEl.addEventListener('touchend', (e) => {
+        if (touchHandled) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        // 只有水平位移明显大于垂直位移才算横滑，阈值 40px
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          const cur = currentIndex();
+          const group = visibleGroup();
+          const next = dx < 0 ? cur + 1 : cur - 1;   // 左滑→下一张，右滑→上一张
+          gotoSlide(next);
+          touchHandled = true;
+        }
+      }, { passive: true });
+    }
+
+    showFirstOfGroup();
+    startTimer();
+  }
+
 });
