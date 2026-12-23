@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // ----------  Hero 轮播：桌面/移动各一组，10 秒自动切换，支持点指示器 ----------
+  // ----------  Hero 轮播：桌面/移动各一组，4 秒自动切换，支持点指示器 ----------
   const heroSlides = Array.from(document.querySelectorAll('.hero-slide'));
   const heroDotsBar = document.getElementById('heroDots');
   const mqMobile = window.matchMedia('(max-width: 767px)');
@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', function () {
       next.classList.add('active');
       syncDots();
     }
-    function startTimer() { timerId = setInterval(tick, 10000); }
+    function startTimer() { timerId = setInterval(tick, 4000); }
     function restartTimer() { clearInterval(timerId); startTimer(); }
 
     // 断点切换时重置到该组第一张

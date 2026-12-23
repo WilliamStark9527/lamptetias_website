@@ -193,12 +193,15 @@ ul { list-style: none; }
   .hero-slide-mobile {
     display: block;
   }
-  /* 移动端 slides aspect-ratio 匹配移动图 4585×5147 ≈ 0.89 */
+  /* 移动端 slides 宽度铺满，容器按图片比例自然变高（完整显示，不裁切） */
   .hero-slides {
     aspect-ratio: 4585 / 5147;
-    /* 移动图偏竖高，让高度先填满 hero，宽度按比例自适应 */
-    height: 100%;
-    width: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-slide img {
+    object-fit: contain;            /* 矮屏由地址区压缩让出空间，图片完整 */
   }
 }
 
@@ -730,7 +733,7 @@ ul { list-style: none; }
 .contact-panel {
   flex: 0 0 auto;
   width: min(720px, 78%);
-  margin: 0 auto clamp(-230px, -21vh, -160px);
+  margin: 0 auto clamp(-160px, -21vh, -160px);
   background: #fff;
   border-radius: 0;
   overflow: hidden;
@@ -1429,6 +1432,7 @@ ul { list-style: none; }
     min-height: 0;
     padding-left: 0;
     border-left: none;
+    
     align-items: center;            /* h2 + card 水平居中 */
     justify-content: center;       /* 整体垂直居中 */
     margin-bottom: 10%;            /* 整体上移 10% */
@@ -1526,9 +1530,9 @@ ul { list-style: none; }
     position: absolute;
     top: calc(50px + 33vh);           /* navbar + hero*0.6 ≈ hero 60% 处 */
     left: 4%;
-    right: 4%;
+    right: 4%;                        /* 左右同为 4% → 天然居中 */
     bottom: 70px;                     /* 底部留 56px 给 footer */
-    width: 90%;
+    width: auto;                      /* 覆盖桌面端 min(720px,78%)，否则 right 失效 */
     margin: 0;
     background: #fff;
     overflow: hidden;
@@ -1632,13 +1636,8 @@ ul { list-style: none; }
   }
 }
 
-/* 矮屏时压缩地址区，保证一屏内显示完整、不出现上下滚动 */
-@media (max-height: 760px) {
-  .home-page #navbar,
-  .home-page #navbar.scrolled {
-    padding: 12px 0;
-  }
-
+/* 矮屏桌面端：地址区加宽留白（移动端不受影响，保持字号统一） */
+@media (max-height: 760px) and (min-width: 768px) {
   .home-contact {
     padding: 26px 20px 14px;
   }
@@ -1660,9 +1659,17 @@ ul { list-style: none; }
   .home-phone {
     font-size: 24px;
   }
+}
+
+/* 矮屏时压缩地址区，保证一屏内显示完整、不出现上下滚动 */
+@media (max-height: 720px) {
+  .home-page #navbar,
+  .home-page #navbar.scrolled {
+    padding: 7px 0;
+  }
 
   .home-page .footer {
-    padding: 12px 0 18px;
+    padding: 7px 0 18px;
   }
 
   /* Product / Contact 矮屏同样压缩 */
@@ -1670,12 +1677,12 @@ ul { list-style: none; }
   .product-page #navbar.scrolled,
   .contact-page #navbar,
   .contact-page #navbar.scrolled {
-    padding: 12px 0;
+    padding: 7px 0;
   }
 
   .product-page .footer,
   .contact-page .footer {
-    padding: 12px 0 18px;
+    padding: 7px 0 18px;
   }
 
   .contact-title {
@@ -1695,5 +1702,51 @@ ul { list-style: none; }
   .contact-list li {
     font-size: 12px;
     line-height: 1.4;
+  }
+}
+
+/* iPhone SE 级矮屏（宽≤480 且 高≤700）：首图完整不裁、容器按比例变高，
+   地址区同步压缩（margin/padding/字体全部缩小）把高度让给首图。
+   放在文件末尾：覆盖前面 max-height:760 的 footer/nav padding 和 767 的字号 */
+@media (max-width: 480px) and (max-height: 700px) {
+  .home-page #navbar,
+  .home-page #navbar.scrolled {
+    padding: 8px 0;
+  }
+
+  .home-hero-cta {
+    bottom: -44px;
+    padding: 8px 16px;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+  }
+
+  .home-contact {
+    margin-top: 52px;
+    padding: 6px 16px 8px;
+  }
+
+  .home-contact h2 {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .home-address {
+    font-size: 11px;
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  .home-email {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .home-phone {
+    font-size: 13px;
+  }
+
+  .home-page .footer {
+    padding: 8px 0 12px;
   }
 }
